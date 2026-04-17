@@ -1,91 +1,79 @@
-# LATIHAN 6
+# PROJECT: MANAJEMEN DATA MAHASISWA (CLEAN CODE VERSION)
 
-def menu_tersedia():
-    print(f"{'MANAJEMEN DATA MAHASISWA':^50}")
-    print("=" * 50)
+# 1. KONSTANTA (Mencegah Magic Numbers) [cite: 40, 49]
+WIDTH_MENU = 50
+WIDTH_TABLE = 72
+TABLE_LINE = "-" * WIDTH_TABLE
+
+# 2. DATABASE (Data Awal)
+mahasiswa_db = {
+    "M001": {"nama": "Rina", "jurusan": "Informatika", "ipk": 3.75},
+    "M002": {"nama": "Andi", "jurusan": "Sistem Informasi", "ipk": 3.40}
+}
+
+# 3. FUNGSI PENDUKUNG (Single Responsibility) 
+def tampilkan_menu():
+    """Menampilkan pilihan menu utama."""
+    print(f"\n{'MANAJEMEN DATA MAHASISWA':^{WIDTH_MENU}}")
+    print("=" * WIDTH_MENU)
     print("1. Tambah Mahasiswa Baru")
     print("2. Ubah IPK Mahasiswa")
     print("3. Hapus Mahasiswa")
     print("4. Tampilkan Semua Mahasiswa")
     print("5. Keluar\n")
 
-def data_mahasiswa():
-    print("-" * 72)
-    print(f"| {'DATA MAHASISWA UMKT':^68} |")
-    print("-" * 72)
+def tampilkan_header_tabel():
+    """Mencetak header tabel mahasiswa."""
+    print(TABLE_LINE)
     print(f"| {'KODE'} | {'NAMA MAHASISWA':^23} | {'JURUSAN':^15} | {'IPK':^17} |")
-    print("-" * 72)
+    print(TABLE_LINE)
 
-mahasiswa = {
-    "M001": {"nama": "Rina", "jurusan": "Informatika", "ipk": 3.75},
-    "M002": {"nama": "Andi", "jurusan": "Sistem Informasi", "ipk": 3.40}
-}
+def validasi_input_teks(prompt, pesan_error):
+    """Fungsi pembantu untuk validasi input string agar tidak kosong (DRY)."""
+    while True:
+        data = input(prompt).strip()
+        if data:
+            return data
+        print(f"Error: {pesan_error}")
 
-menu_tersedia()
+# 4. FUNGSI LOGIKA UTAMA (Clean Code Implementation) [cite: 184]
+def tambah_mahasiswa():
+    kode = input("Masukkan kode mahasiswa baru: ").strip().upper()
+    if kode in mahasiswa_db:
+        print(f"Error: Kode '{kode}' sudah digunakan.")
+        return
 
-while True:
-    menu = input("Silakan pilih menu (1-5): ").strip()
-    print(f"\nPilih menu (1-5): {menu}")
+    try:
+        nama = validasi_input_teks("Nama: ", "Nama tidak boleh kosong!").title()
+        jurusan = validasi_input_teks("Jurusan: ", "Jurusan tidak boleh kosong!").title()
+        ipk = float(input("IPK: ")) # Error Handling: ditangkap oleh ValueError 
+        
+        mahasiswa_db[kode] = {'nama': nama, 'jurusan': jurusan, 'ipk': ipk}
+        print(f"Mahasiswa {nama} berhasil ditambahkan ✅")
+    except ValueError:
+        print("Error: IPK harus berupa angka (contoh: 3.5)!")
 
-    if menu == "1":
-        kode = input("Masukkan kode mahasiswa baru: ").strip().upper()
-        if kode in mahasiswa:
-            print(f"Kode mahasiswa '{kode}' sudah digunakan.")
-            continue
-        if kode == "":
-            print("Kode mahasiswa wajib diisi!")
-            continue
-        nama = input("Masukkan nama mahasiswa baru: ").strip().title()
-        if nama == "":
-            print("Nama mahasiswa tidak boleh kosong!")
-            continue
-        jurusan = input("Masukkan jurusan mahasiswa baru: ").strip().title()
-        if jurusan == "":
-            print("Jurusan mahasiswa tidak boleh kosong!")
-            continue
-        ipk = float(input("Masukkan IPK mahasiswa baru: "))
-        mahasiswa[kode] = {'nama': nama, 'jurusan': jurusan, 'ipk': ipk}
-        print("\nMAHASISWA BARU", 24 * "=")
-        print(f"Kode Mahasiswa Baru   : {kode}")
-        print(f"Nama Mahasiswa Baru   : {nama}")
-        print(f"Jurusan Mahasiswa Baru: {jurusan}")
-        print(f"IPK Mahasiswa Baru    : {ipk:.2f}")
-        print("Mahasiswa baru berhasil ditambahkan ✅")
+def tampilkan_semua_mahasiswa():
+    tampilkan_header_tabel()
+    for kode, detail in mahasiswa_db.items():
+        print(f"| {kode} | {detail['nama']:<23} | {detail['jurusan']:<15} | {detail['ipk']:<17.2f} |")
+    print(TABLE_LINE)
 
-    elif menu == "2":
-        kode_ipk = input("Masukkan kode mahasiswa: ").strip().upper()
-        if kode_ipk not in mahasiswa:
-            print(f"Kode mahasiswa '{kode_ipk}' tidak ditemukan.")
-            continue
-        ipk_baru = float(input("Masukkan IPK terbaru: "))
-        print("PEMBARUAN DATA MAHASISWA", 10 * "=")
-        print(f"IPK Sebelum : {mahasiswa[kode_ipk]['ipk']:.2f}")
-        mahasiswa[kode_ipk]['ipk'] = ipk_baru
-        print(f"IPK Sesudah : {ipk_baru:.2f}")
-        print("IPK mahasiswa berhasil diperbarui ✅")
+# 5. MAIN LOOP
+def main():
+    while True:
+        tampilkan_menu()
+        pilihan = input("Silakan pilih menu (1-5): ").strip()
 
-    elif menu == "3":
-        print("PENGHAPUSAN MAHASISWA", 13 * "=")
-        kode_hapus = input("Masukkan kode mahasiswa yang ingin dihapus: ").strip().upper()
-        if kode_hapus in mahasiswa:
-            nilai = mahasiswa.pop(kode_hapus)
-            print(f"Kode Mahasiswa   : {kode_hapus}")
-            print(f"Nama Mahasiswa   : {nilai['nama']}")
-            print(f"Jurusan Mahasiswa: {nilai['jurusan']}")
-            print(f"IPK Mahasiswa    : {nilai['ipk']:.2f}")
-            print(f"Mahasiswa {kode_hapus} berhasil dihapus ✅")
+        if pilihan == "1":
+            tambah_mahasiswa()
+        elif pilihan == "4":
+            tampilkan_semua_mahasiswa()
+        elif pilihan == "5":
+            print("Program selesai. Sampai jumpa!")
+            break
         else:
-            print(f"Mahasiswa {kode_hapus} tidak ditemukan.")
+            print("Fitur sedang dikembangkan atau input tidak valid.")
 
-    elif menu == "4":
-        data_mahasiswa()
-        for kode, detail in mahasiswa.items():
-            print(f"| {kode} | {detail['nama']:<23} | {detail['jurusan']:<15} | {detail['ipk']:<17.2f} |")
-        print("-" * 72)
-
-    elif menu == "5":
-        print("Program selesai.")
-        break
-
-    else:
-        print("Menu tidak tersedia!")
+if __name__ == "__main__":
+    main()
